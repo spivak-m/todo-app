@@ -7,7 +7,7 @@ export const http = axios.create({
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean }
 
-// Публичный API: чем обработать провал авторизации
+// обработчик провала авторизации (хук для инициализации в main.ts)
 
 let onAuthFailed: (() => Promise<void>) | null = null
 
@@ -23,76 +23,76 @@ function singleFlight<T>(fn: () => Promise<T>): () => Promise<T> {
   return () => {
     if (!inFlight) {
       inFlight = fn().finally(() => inFlight = null)
-      // inFlight = (async () => { await fn(); })()
-      //   .finally(() => { inFlight = null; });
     }
     return inFlight;
   };
 }
 
-// let refreshPromise: Promise<void> | null = null
-// let authFailurePromise: Promise<void> | null = null
+// дедуплицированный рефреш
 
+const refreshSession = singleFlight(() =>
+  axios.post(`${import.meta.env.VITE_API_URL}/auth/refresh`, {}, { withCredentials: true })
+);
 
+// дедуплецированный обработчик провала авторизации
 
-// async function handleAuthFailure(): Promise<void> {
-//   if(onAuthFailed) {
-//     await onAuthFailed()
-//   } else {
-//     // фолбэк, если не зареган обработчик ошибки авторизации (в main.ts)
-//     window.location.href = '/login';
-//   }
-// }
+const handleAuthFailure = singleFlight(async () => {
+  try {
+    if (onAuthFailed) {
+      await onAuthFailed();
+    } else {
+      window.location.href = "/login";
+    }
+  } catch (e) {
+    console.error("[auth] logout failed", e);
+  }
+});
 
-// http.interceptors.response.use(
-//   (res) => res,
-//   async (error: AxiosError) => {
-//     const original = error.config as RetriableConfig | undefined;
+http.interceptors.response.use(
+  (res) => res,
+  async (error: AxiosError) => {
+    const original = error.config as RetriableConfig | undefined;
 
-//     // Не 401 → пробрасываем
-//     if(error.response?.status !== 401 || !original) {
-//       return Promise.reject(error);
-//     }
+    // Шаг 1: Если ошибка НЕ 401 или у запроса нет конфига — это не наше дело, пропускаем дальше
+    if (error.response?.status !== 401 || !original) {
+      return Promise.reject(error);
+    }
 
-//     // Уже пытались рефрешить → не зацикливаемся
-//     if(original._retry) {
-//       return Promise.reject(error);
-//     }
+    // Шаг 2: Если на запросе УЖЕ стоит галочка `_retry`, значит мы ЕГО УЖЕ ПОВТОРЯЛИ,
+    // но сервер снова ответил 401. Значит сессия полностью битая. Разлогиниваем.
+    if (original._retry) {
+      await handleAuthFailure();
+      return Promise.reject(error);
+    }
 
-//     // Сам /refresh вернул 401 → refresh-токен истёк, возвращаем reject, уходит в catch ниже
-//     if(original.url?.includes('/auth/refresh')) {
-//       return Promise.reject(error);
-//     }
+    // Шаг 3: Мы столкнулись с 401 впервые для этого запроса. Ставим галочку.
+    original._retry = true;
 
-//     original._retry = true
+    try {
+      // Пробуем обновить токены (если параллельно упало 10 запросов, рефреш уйдёт ОДИН раз)
+      await refreshSession();
+    } catch (refreshError) {
+      // Сюда попадаем, только если САМ запрос /auth/refresh упал с ошибкой.
+      // 1. Проверяем, является ли ошибка ошибкой Axios
+      if(axios.isAxiosError(refreshError)) {
+        const status = refreshError.response?.status;
+        // 2. Если это ошибка сервера (5xx) или ошибка сети (статуса нет вообще)
+        if (!status || status >= 500) {
+          // МЫ НЕ ВЫЗЫВАЕМ logout()! Сессия жива, просто сервер временно недоступен.
+          // Возвращаем ошибку сети, чтобы UI показал "Ошибка соединения"
+          return Promise.reject(refreshError);
+        }
+      }
 
-//     try {
-//       // Дедупликация: если 5 запросов одновременно получили 401,
-//       // refresh уйдёт только один раз, остальные ждут его
-//       if (!refreshPromise) {
-//         refreshPromise = http
-//           .post('/auth/refresh')
-//           .then(() => undefined)
-//           .finally(() => {
-//             refreshPromise = null;
-//           });
-//       }
-//       await refreshPromise;
+      // 3. Сюда попадаем ТОЛЬКО если это AxiosError со статусом 4xx (например, 400 или 401).
+      // Это значит, что рефреш-токен невалиден — разлогиниваем.
+      await handleAuthFailure();
+      return Promise.reject(error);
+    }
 
-//       // Повторяем исходный запрос с новым access-токеном в cookie
-//       return http(original);
-//     } catch (error) {
-//       // Дедупликация: если на 5 запросах одновременно упал рефреш,
-//       // обработчик отработает только один раз,
-//       // возможная колбэка ошибка молча проглатывается
-//       if(!authFailurePromise) {
-//         authFailurePromise = handleAuthFailure()
-//           .catch(() => {})
-//           .finally(() => authFailurePromise = null)
-//       }
-//       await authFailurePromise;
-
-//       return Promise.reject(error);
-//     }
-//   }
-// )
+    // Шаг 4: Рефреш прошёл успешно! Повторяем исходный запрос.
+    // Возвращаем БЕЗ await, чтобы возможные сетевые ошибки (500) улетали напрямую в компонент,
+    // а повторный 401 ушёл на «Второй круг» конвейера и попал в Шаг 2.
+    return http(original);
+  },
+)
