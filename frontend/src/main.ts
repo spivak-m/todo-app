@@ -5,10 +5,24 @@ import router from './router'
 import { useAuthStore } from './stores/auth.ts'
 import { useAppStore } from './stores/app.ts'
 import { setAuthFailedHandler } from './api/http.ts'
+import 'unfonts.css';
+
+// Vuetify
+import 'vuetify/styles'
+import '@mdi/font/css/materialdesignicons.css'
+import { createVuetify } from 'vuetify'
+import * as components from 'vuetify/components'
+import * as directives from 'vuetify/directives'
 
 const app = createApp(App)
 
+const vuetify = createVuetify({
+  components,
+  directives,
+})
+
 app.use(createPinia())
+app.use(vuetify)
 app.use(router)
 
 // обработчик провала авторизации

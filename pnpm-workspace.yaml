@@ -3,5 +3,6 @@ packages:
   - 'frontend'
   - 'shared'
 allowBuilds:
+  '@parcel/watcher': true
   bcrypt: true
   esbuild: true
