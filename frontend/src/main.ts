@@ -13,6 +13,7 @@ import '@mdi/font/css/materialdesignicons.css'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
+import UiComponents from '@/components/Ui/index.ts'
 
 const app = createApp(App)
 
@@ -24,6 +25,10 @@ const vuetify = createVuetify({
 app.use(createPinia())
 app.use(vuetify)
 app.use(router)
+
+UiComponents.forEach(component => {
+  app.component(component.name!, component)
+});
 
 // обработчик провала авторизации
 setAuthFailedHandler(async () => {

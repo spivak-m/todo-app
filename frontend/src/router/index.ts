@@ -9,19 +9,19 @@ const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { guestOnly: true },
+      meta: { guestOnly: true, title: 'Вход' },
     },
     {
       path: '/register',
       name: 'register',
       component: () => import('@/views/RegisterView.vue'),
-      meta: { guestOnly: true },
+      meta: { guestOnly: true, title: 'Регистрация' },
     },
     {
       path: '/todos',
       name: 'todos',
       component: () => import('@/views/TodosView.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Список' },
     },
     {
       path: '/',

@@ -14,7 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch(e) {
       user.value = null;
       // 401 — это валидное состояние «не авторизован», не пробрасываем
-      if(e.response?.status === 401) {
+      if(e?.response?.status === 401) {
         return;
       }
       throw e
