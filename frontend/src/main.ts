@@ -34,20 +34,15 @@ UiComponents.forEach(component => {
 setAuthFailedHandler(async () => {
   const appStore = useAppStore();
   const authStore = useAuthStore();
-  await authStore.logout();
-
-  console.log('isAppInitialized',appStore.isAppInitialized);
-
+  authStore.clearLocalAuth();
 
   // Сценарий 1: init ещё не завершён — guard сам решит, куда редиректить
   if (!appStore.isAppInitialized) {
-    console.log('[setAuthFailedHandler] #1');
     return;
   }
 
   // Сценарий 2: во время работы — навигации нет, редиректим здесь
   if (router.currentRoute.value.name !== 'login') {
-    console.log('[setAuthFailedHandler] #2');
     await router.push({ name: 'login' });
   }
 })
