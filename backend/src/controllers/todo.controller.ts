@@ -15,7 +15,7 @@ export const getById = async (req: Request, res: Response) => {
 
 export const create = async (req: Request, res: Response) => {
   const input = req.body as CreateTodoInput;
-  const todo = await todoService.create(req.user.id!, input);
+  const todo = await todoService.create(req.user!.id, input);
   res.status(201).json(todo);
 }
 

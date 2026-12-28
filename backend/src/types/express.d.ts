@@ -1,4 +1,4 @@
-import type { PublicUser } from '@todo/shared';
+import type { PublicUser } from 'shared';
 
 declare global {
   namespace Express {
