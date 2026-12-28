@@ -7,6 +7,10 @@ export const http = axios.create({
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean }
 
+// 401 от этих эндпоинтов — не «сессия истекла», а «неверные креды».
+// Пропускаем как есть, без попытки refresh.
+const SKIP_REFRESH_ENDPOINTS = ['/auth/login', '/auth/register'];
+
 // обработчик провала авторизации (хук для инициализации в main.ts)
 
 let onAuthFailed: (() => Promise<void>) | null = null
@@ -55,6 +59,11 @@ http.interceptors.response.use(
 
     // Шаг 1: Если ошибка НЕ 401 или у запроса нет конфига — это не наше дело, пропускаем дальше
     if (error.response?.status !== 401 || !original) {
+      return Promise.reject(error);
+    }
+
+    // Пропускаем эндпоинты из белого списка
+    if (SKIP_REFRESH_ENDPOINTS.some((ep) => original.url?.includes(ep))) {
       return Promise.reject(error);
     }
 
