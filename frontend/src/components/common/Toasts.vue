@@ -11,7 +11,7 @@
         timer="bottom"
         closable
         class="toast-item"
-        @update:model-value="(val) => !val && toastsStore.remove(toast.id)"
+        @update:model-value="(val: boolean) => !val && toastsStore.remove(toast.id)"
       />
     </TransitionGroup>
   </div>
