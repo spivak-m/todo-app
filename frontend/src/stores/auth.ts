@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import type { PublicUser, LoginInput, RegisterInput } from 'shared';
 import { http } from '@/api/http.ts'
+import { isAxiosError } from 'axios';
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<PublicUser | null>(null);
@@ -14,7 +15,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch(e) {
       user.value = null;
       // 401 — это валидное состояние «не авторизован», не пробрасываем
-      if(e?.response?.status === 401) {
+      if(isAxiosError(e) && e.response?.status === 401) {
         return;
       }
       throw e
@@ -31,12 +32,18 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = data.user;
   }
 
-  async function logout(): Promise<void> {
-    console.log('auth logout method fired');
-
+  function clearLocalAuth(): void {
     user.value = null;
-    await http.post('/auth/logout');
   }
 
-  return { user, isAuthenticated, checkAuth, login, register, logout };
+  async function logout(): Promise<void> {
+    clearLocalAuth();
+    try {
+      await http.post('/auth/logout');
+    } catch (e) {
+      console.warn('[auth] logout request failed', e);
+    }
+  }
+
+  return { user, isAuthenticated, checkAuth, login, register, logout, clearLocalAuth };
 })
