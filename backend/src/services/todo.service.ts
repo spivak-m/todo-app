@@ -1,5 +1,5 @@
 import type { CreateTodoInput, UpdateTodoInput } from "shared";
-import * as todoRepository from "../repositories/todo.repository";
+import * as todoRepository from "../repositories/todo.repository.js";
 import { HttpError } from "../utils/HttpError.js";
 
 export function getAll(userId: number) {
@@ -17,13 +17,9 @@ export function create(userId: number, input: CreateTodoInput) {
 }
 
 export async function update(id: number, userId: number, input: UpdateTodoInput) {
-  // Проверяем, что запись существует
-  const existing = await todoRepository.findById(id, userId);
-  if(!existing) throw new HttpError(404, 'Todo not found');
-
   // Обновляем запись
   const updated = await todoRepository.update(id, userId, input);
-  if(!updated) throw new HttpError(500, 'Failed to update todo');
+  if(!updated) throw new HttpError(404, 'Todo not found');
   return updated;
 }
 

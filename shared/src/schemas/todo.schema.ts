@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+export const todoIdParamsSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
 export const createTodoSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(255),
 });
