@@ -11,15 +11,6 @@
         />
       </v-col>
     </v-row>
-
-    <v-row>
-      <v-col>
-        <v-textarea
-          label="Описание"
-          v-model="formData.description"
-        />
-      </v-col>
-    </v-row>
   </v-form>
 </template>
 
@@ -41,8 +32,7 @@ const props = defineProps<Props>()
 
 const form = useTemplateRef('form')
 const formData = reactive<TodoForm>({
-  title: '',
-  description: '',
+  title: ''
 })
 
 async function submit() {
@@ -59,10 +49,8 @@ watch(
   (todo) => {
     if (todo) {
       formData.title = todo.title;
-      formData.description = todo.description ?? '';
     } else {
       formData.title = '';
-      formData.description = '';
     }
   },
   { immediate: true }

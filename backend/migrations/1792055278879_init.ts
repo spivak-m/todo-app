@@ -12,7 +12,6 @@ export const up = (pgm: MigrationBuilder) => {
     id: 'id',
     user_id: { type: 'integer', notNull: true, references: 'users', onDelete: 'CASCADE' },
     title: { type: 'varchar(255)', notNull: true },
-    description: { type: 'text', default: '' },
     is_done: { type: 'boolean', notNull: true, default: false },
     created_at: { type: 'timestamptz', notNull: true, default: pgm.func('now()') },
     updated_at: { type: 'timestamptz', notNull: true, default: pgm.func('now()') },
@@ -22,6 +21,6 @@ export const up = (pgm: MigrationBuilder) => {
 };
 
 export const down = (pgm: MigrationBuilder) => {
-    pgm.dropTable('users')
-    pgm.dropTable('todos')
+  pgm.dropTable('todos')
+  pgm.dropTable('users')
 };

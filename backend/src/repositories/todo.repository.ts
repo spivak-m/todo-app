@@ -21,10 +21,10 @@ export async function findById(id: number, userId: number): Promise<Todo | null>
 
 export async function create(userId: number, input: CreateTodoInput): Promise<Todo> {
   const { rows } = await pool.query<Todo>(
-    `INSERT INTO todos (user_id, title, description)
-      VALUES ($1, $2, $3)
+    `INSERT INTO todos (user_id, title)
+      VALUES ($1, $2)
       RETURNING *`,
-    [userId, input.title, input.description ?? null]
+    [userId, input.title]
   );
   return rows[0]!;
 };
@@ -39,11 +39,6 @@ export async function update(id: number, userId: number, input: UpdateTodoInput)
   if(input.title !== undefined) {
     fields.push(`title = $${index++}`);
     values.push(input.title);
-  }
-
-  if(input.description !== undefined) {
-    fields.push(`description = $${index++}`);
-    values.push(input.description);
   }
 
   if(input.is_done !== undefined) {

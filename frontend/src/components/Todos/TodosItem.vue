@@ -12,7 +12,6 @@
 
     <template #item>
       <v-card-title>{{ props.todo.title }}</v-card-title>
-      <v-card-subtitle v-if="props.todo.description">{{ props.todo.description }}</v-card-subtitle>
     </template>
 
     <template #append>
