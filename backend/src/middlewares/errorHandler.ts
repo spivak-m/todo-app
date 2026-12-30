@@ -9,7 +9,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   }
 
   if(err instanceof ZodError) {
-    res.status(400).json({ error: 'Validation failed', details: z.treeifyError(err) });
+    res.status(400).json({ error: 'Validation failed', details: z.flattenError(err) });
     return;
   }
 
