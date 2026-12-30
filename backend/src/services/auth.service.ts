@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 
 import * as userRepository from '../repositories/user.repository.js';
-import { HttpError } from '../utils/HttpError';
+import { HttpError } from '../utils/HttpError.js';
 import type { PublicUser, RegisterInput, LoginInput } from 'shared';
 import { verifyAccess, verifyRefresh } from './token.service.js';
 

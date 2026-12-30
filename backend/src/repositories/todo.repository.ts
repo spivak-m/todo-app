@@ -1,4 +1,4 @@
-import { pool } from '../config/db'
+import { pool } from '../config/db.js'
 import type { Todo, CreateTodoInput, UpdateTodoInput } from 'shared'
 
 export async function findAllByUser(userId: number): Promise<Todo[]> {
