@@ -1,7 +1,6 @@
 import { Router } from "express";
 import * as authController from '../controllers/auth.controller.js'
 import { validate } from "../middlewares/validate.js";
-import { asyncHandler } from "../middlewares/asyncHandler.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
 import { registerSchema, loginSchema } from "shared";
 
@@ -10,29 +9,29 @@ const router = Router();
 router.post(
   '/register',
   validate(registerSchema),
-  asyncHandler(authController.register),
+  authController.register,
 );
 
 router.post(
   '/login',
   validate(loginSchema),
-  asyncHandler(authController.login),
+  authController.login,
 );
 
 router.post(
   '/refresh',
-  asyncHandler(authController.refresh)
+  authController.refresh,
 );
 
 router.post(
   '/logout',
-  asyncHandler(authController.logout)
+  authController.logout,
 );
 
 router.get(
   '/me',
   requireAuth,
-  asyncHandler(authController.me)
+  authController.me,
 );
 
 export default router;

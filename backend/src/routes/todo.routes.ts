@@ -1,7 +1,6 @@
 import { Router } from "express";
 import * as todoController from "../controllers/todo.controller.js";
 import { validate } from "../middlewares/validate.js";
-import { asyncHandler } from "../middlewares/asyncHandler.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
 import { createTodoSchema, updateTodoSchema, todoIdParamsSchema } from "shared";
 
@@ -11,32 +10,32 @@ router.use(requireAuth)
 
 router.get(
   "/",
-  asyncHandler(todoController.getAll)
+  todoController.getAll,
 );
 
 router.get(
   "/:id",
   validate(todoIdParamsSchema, 'params'),
-  asyncHandler(todoController.getById)
+  todoController.getById,
 );
 
 router.post(
   "/",
   validate(createTodoSchema),
-  asyncHandler(todoController.create)
+  todoController.create,
 );
 
 router.patch(
   "/:id",
   validate(todoIdParamsSchema, 'params'),
   validate(updateTodoSchema),
-  asyncHandler(todoController.update)
+  todoController.update,
 );
 
 router.delete(
   "/:id",
   validate(todoIdParamsSchema, 'params'),
-  asyncHandler(todoController.remove)
+  todoController.remove,
 );
 
 export default router;
