@@ -11,7 +11,7 @@ export async function register(req: Request, res: Response) {
 export async function login(req: Request, res: Response) {
   const user = await authService.login(req.body);
   setAuthCookies(res, user.id);
-  res.status(201).json({ user });
+  res.status(200).json({ user });
 }
 
 export async function refresh(req: Request, res: Response) {
