@@ -5,21 +5,24 @@ import { useAuthStore } from "./auth";
 export const useAppStore = defineStore('app', () => {
   const isAppInitialized = ref(false);
 
+  let initAppPromise: Promise<void> | null = null;
+
   async function initApp() {
     if (isAppInitialized.value) return;
 
-    const authStore = useAuthStore();
-
-    try {
-      // чекаем авторизацию
-      await authStore.checkAuth();
-
-      // что либо еще, для инициализации приложения (загрузка справочников и т.д.)
-    } catch(err) {
-      throw err;
-    } finally {
-      isAppInitialized.value = true;
+    if (!initAppPromise) {
+      initAppPromise = (async () => {
+        try {
+          const authStore = useAuthStore();
+          await authStore.checkAuth();
+        } finally {
+          isAppInitialized.value = true;
+          initAppPromise = null;
+        }
+      })();
     }
+
+    await initAppPromise;
   }
 
   return { isAppInitialized, initApp };
