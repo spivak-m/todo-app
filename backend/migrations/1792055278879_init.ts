@@ -18,9 +18,30 @@ export const up = (pgm: MigrationBuilder) => {
   });
 
   pgm.createIndex('todos', 'user_id')
+
+  pgm.createFunction(
+    'set_updated_at',
+    [],
+    { returns: 'trigger', language: 'plpgsql' },
+    `
+    BEGIN
+      NEW.updated_at = now();
+      RETURN NEW;
+    END;
+    `,
+  );
+
+  pgm.createTrigger('todos', 'set_updated_at', {
+    when: 'BEFORE',
+    operation: 'UPDATE',
+    level: 'ROW',
+    function: 'set_updated_at',
+  });
 };
 
 export const down = (pgm: MigrationBuilder) => {
-  pgm.dropTable('todos')
-  pgm.dropTable('users')
+  pgm.dropTrigger('todos', 'set_updated_at');
+  pgm.dropFunction('set_updated_at', []);
+  pgm.dropTable('todos');
+  pgm.dropTable('users');
 };

@@ -46,10 +46,7 @@ export async function update(id: number, userId: number, input: UpdateTodoInput)
     values.push(input.is_done);
   }
 
-  fields.push(`updated_at = NOW()`);
-
-  if(fields.length === 1) {
-    // обновляем только updated_at, возвращаем текущую запись
+  if(fields.length === 0) {
     return findById(id, userId);
   }
 
